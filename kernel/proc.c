@@ -126,7 +126,7 @@ found:
   p->pid = allocpid();
   p->state = USED;
   p->priority = 50;
-  p->tickest = 1;
+  p->tickets = 1;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -419,6 +419,17 @@ kwait(uint64 addr)
   }
 }
 
+unsigned long rand_state = 1;
+int
+random(int max){
+        if (max <= 0)
+                return 0;
+
+        rand_state = rand_state * 1103515245 + 12345;
+        return (unsigned int)(rand_state / 65536) % max;
+}
+
+
 // Per-CPU process scheduler.
 // Each CPU calls scheduler() after setting itself up.
 // Scheduler never returns.  It loops, doing:
@@ -486,6 +497,58 @@ scheduler(void)
 
 	c->proc = 0;
 	release(&highest_p->lock);
+  }
+}
+#elif SCHEDULER_LOTTERY
+void
+scheduler(void)
+{
+  struct proc *p;
+  struct cpu *c = mycpu();
+
+  c->proc = 0;
+  for (;;) {
+    intr_on();
+    intr_off();
+    int total_tickets = 0;
+
+    for(p = proc; p < &proc[NPROC]; p++){
+        acquire(&p->lock);
+	if(p->state = RUNNABLE){
+	    total_tickets += p->tickets;
+	}
+	release(&p->lock);
+    }
+
+    if(total_tickets == 0){
+	asm volatile("wfi");
+	continue;
+    }
+
+    int golden_ticket = rnadom(total_tickets);
+    int ticket_counter = 0;
+    struct proc *winner_p = 0;
+
+    for(p = proc; p < &proc[NPROC]; p++){
+	acquire(&p->lock);
+	if(p->state = RUNNABLE){
+	    ticket_counter += p->tickets;
+	    if(ticket_counter >= golden_ticket){
+	         winner_p = p;break;
+             }
+	}
+	release(&p->lock);
+    }
+
+
+    if(winner_p != 0){
+    	winner_p->state = RUNNING;
+	c->proc = winner_p;
+	swtch(&c->context, &winner_p->context);
+
+	c->proc = 0;
+	release(&winner_p->lock);
+    }
   }
 }
 #else

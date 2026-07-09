@@ -153,6 +153,7 @@ UPROGS=\
 	$U/_ps\
 	$U/_chpri\
 	$U/_test_prio\
+	$U/_test_lottery\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
