@@ -431,6 +431,7 @@ scheduler(void)
   struct cpu *c = mycpu();
 
   c->proc = 0;
+  static struct proc *last_chosen = 0;
   for (;;) {
     // The most recent process to run may have had interrupts
     // turned off; enable them to avoid a deadlock if all
@@ -461,6 +462,25 @@ scheduler(void)
       }
       release(&p->lock);
     }
+
+    struct pro *start = last_chosen ? last_chosen + 1 : proc;
+    if(start >= &proc[NPROC])
+	start = proc;
+
+    p = start;
+    for(int i = 0; i < NPROC; i++){
+	if(p >= &proc[NPROC])
+		p = proc;
+	acquire(&p->lock);
+	if(p.state->RUNNABLE && p->priority = min_priority){
+		highest_p = p;
+		last_chosen = p;
+		break;
+	}
+	rlease(&p->lock);
+	p++;
+    }
+
     if (highest_p == 0) {
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
@@ -468,6 +488,9 @@ scheduler(void)
 	highest_p->state = RUNNING;
 	c->proc = highest_p;
 	swtch(&c->context, &highest_p->context);
+
+	c->proc = 0;
+	release(&highest_p->lock);
   }
 }
 #else
