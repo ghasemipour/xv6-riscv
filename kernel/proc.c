@@ -125,6 +125,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->priority = 50;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -709,7 +710,7 @@ get_processes_info(struct pinfo *upi){
 
 		kpi.pid = p->pid;
 		kpi.state = p->state;
-		kpi.priority = 50;
+		kpi.priority = p->priority;
 		kpi.tickets = 1;
 
 		release(&p -> lock);
@@ -722,4 +723,22 @@ get_processes_info(struct pinfo *upi){
 	}
 
 	return i;
+}
+
+
+int
+setpriority(int pid, int priority)
+{
+	struct proc *p;
+	for(p = proc; p < &proc[NPRC]; p++){
+		acquire(&p->lock);
+		if(p->pid == pid){
+			p->priority = priority;
+			release(&p->lock);
+			return 0;
+		}
+		release(&p->lock);
+	}
+
+	return -1;
 }

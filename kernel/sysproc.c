@@ -120,3 +120,17 @@ sys_getpinfo(void)
 	argaddr(0, &upi);
 	return get_processes_info((struct pinfo*)upi);
 }
+
+uint64
+sys_setpriority(void)
+{
+	int pid, priority;
+
+	argint(0, &pid)
+	argint(1, &priority);
+
+	if(priority < 0 || priority > 100)
+		return -1;
+
+	return setpriority(pid, priority);
+}
