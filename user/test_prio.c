@@ -5,15 +5,23 @@
 void
 heavy_computation(int id, int loop_count){
 	
-	for(int m = 0; m < loop_count; m++{
+/*	for(int m = 0; m < loop_count; m++){
 		volatile double x = 0;
 
-		for(int i = 0; i < 50000000; i++){
-			x += 3.14 * 2.17;
+		for(int i = 0; i < 500000000; i++){
+			x += 5;
+			if(x > 1000)
+			 	x -= 999;
 		}
 
-		printf("Child %d (Loop %d / %d)\n", id, m, loop_count);
-	}
+//		printf("Child %d (Loop %d / %d)\n", id, m, loop_count);
+	}*/
+
+	volatile int counter = 0;
+  	volatile int max_count = 8000000;
+ 	 while (counter < max_count) {
+    		counter++;
+  	}
 }
 
 int
@@ -24,13 +32,14 @@ main(void){
 	printf("\n --- TEST1 : Testing Tie-breaking ---\n");
 	
 	for(int i = 0; i < 3; i++){
-		pid = fork;
+		pid = fork();
 		if(pid==0){
 			int my_pid = getpid();
 			setpriority(my_pid, 30);
 
 			printf("Child %d created with EQUAL priority (30)\n", my_pid);
 			heavy_computation(my_pid, 3);
+			printf("Child %d is Done\n", my_pid);
 			exit(0);
 		}
 
@@ -54,9 +63,9 @@ main(void){
 			int prio = 90 - i * 40;
 			setpriority(my_pid, prio);
 			
-			printf("Child %d started with priority %d\n", my_pid, pio);
+			printf("Child %d started with priority %d\n", my_pid, prio);
 			heavy_computation(my_pid, 2);
-			printf("Child %d with priority %d FINISHED!\n", my_pid, pio);
+			printf("Child %d with priority %d FINISHED!\n", my_pid, prio);
 			exit(0);
 		}
 	}

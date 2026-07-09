@@ -448,22 +448,14 @@ scheduler(void)
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
       if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
 	 if(p->priority < min_priority){
 		min_priority = p->priority;
-		if(highest_p)
-		      	release(&highest_p->lock);
-		highest_p = p;
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-	}
+        }
       }
       release(&p->lock);
     }
 
-    struct pro *start = last_chosen ? last_chosen + 1 : proc;
+    struct proc *start = last_chosen ? last_chosen + 1 : proc;
     if(start >= &proc[NPROC])
 	start = proc;
 
@@ -472,12 +464,12 @@ scheduler(void)
 	if(p >= &proc[NPROC])
 		p = proc;
 	acquire(&p->lock);
-	if(p.state->RUNNABLE && p->priority = min_priority){
+	if(p->state == RUNNABLE && p->priority == min_priority){
 		highest_p = p;
 		last_chosen = p;
 		break;
 	}
-	rlease(&p->lock);
+	release(&p->lock);
 	p++;
     }
 
@@ -788,7 +780,7 @@ get_processes_info(struct pinfo *upi){
 		release(&p -> lock);
 
 		if(copyout(myproc()->pagetable, (uint64)upi + i*sizeof(struct pinfo), (char *)&kpi, sizeof(struct pinfo)) < 0){
-			release(&p->lock);
+	//		release(&p->lock);
 			return -1;
 		}
 		i++;

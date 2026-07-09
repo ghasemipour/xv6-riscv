@@ -121,12 +121,14 @@ sys_getpinfo(void)
 	return get_processes_info((struct pinfo*)upi);
 }
 
+int setpriority(int, int);
+
 uint64
 sys_setpriority(void)
 {
 	int pid, priority;
 
-	argint(0, &pid)
+	argint(0, &pid);
 	argint(1, &priority);
 
 	if(priority < 0 || priority > 100)
