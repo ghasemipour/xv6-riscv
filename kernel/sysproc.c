@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "vm.h"
+#include "pinfo.h"
 
 uint64
 sys_exit(void)
@@ -106,4 +107,16 @@ sys_uptime(void)
   xticks = ticks;
   release(&tickslock);
   return xticks;
+}
+
+
+unit64
+sys_getpinfo(void)
+{
+	unit64 upi;
+
+	if(argaddr(0, &upi) < 0)
+		return -1;
+
+	return get_processes_info((struct pinfo*)upi);
 }

@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "pinfo.h"
 
 struct cpu cpus[NCPU];
 
@@ -689,4 +690,36 @@ procdump(void)
     printk("%d %s %s", p->pid, state, p->name);
     printk("\n");
   }
+}
+
+
+int
+get_processes_info(struct pinfo *upi){
+	struct proc *p;
+	struct pinfo kpi;
+
+	//enabling proc table to avoid race condition
+	acquire(&ptable.lock);
+	
+	int i = 0;
+
+	for(p = proc; p < &proc[NPROC]; p++){
+	
+		if(p->state == UNUSED)
+			continue;
+
+		kpi.pid = p->pid;
+		kpi.state = p->state;
+		kpi.priority = p->priority;
+		kpi.tickets = p->tickets;
+
+		if(copyout(myproc()->pagetable, (unit64)upi + i*sizeof(struct pinfo), (char *)&kpi, sizeof(struct pinfo)) < 0){
+			release(&ptable.lock);
+			return -1;
+		}
+		i++;
+	}
+
+	release(&ptable.lock);
+	return i;
 }
