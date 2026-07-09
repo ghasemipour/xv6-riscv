@@ -697,13 +697,11 @@ int
 get_processes_info(struct pinfo *upi){
 	struct proc *p;
 	struct pinfo kpi;
-
-	//enabling proc table to avoid race condition
-	acquire(&ptable.lock);
 	
 	int i = 0;
 
 	for(p = proc; p < &proc[NPROC]; p++){
+		qcquire(&p->lock);
 	
 		if(p->state == UNUSED)
 			continue;
