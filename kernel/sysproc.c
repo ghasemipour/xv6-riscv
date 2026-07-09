@@ -136,3 +136,20 @@ sys_setpriority(void)
 
 	return setpriority(pid, priority);
 }
+
+uint64
+sys_settickets(void)
+{
+	int tickets;
+
+	argint(0, &tickets);
+
+	if(tickets < 1)
+		return -1;
+
+	acquire(&myproc()->lock);
+	myproc()->tickets = tickets;
+	release(&myproc()->lock);
+
+	return 0;
+}

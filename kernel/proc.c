@@ -126,6 +126,7 @@ found:
   p->pid = allocpid();
   p->state = USED;
   p->priority = 50;
+  p->tickest = 1;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -291,6 +292,8 @@ kfork(void)
   np->cwd = idup(p->cwd);
 
   safestrcpy(np->name, p->name, sizeof(p->name));
+
+  np->tickets = p->tickets;
 
   pid = np->pid;
 
@@ -775,7 +778,7 @@ get_processes_info(struct pinfo *upi){
 		kpi.pid = p->pid;
 		kpi.state = p->state;
 		kpi.priority = p->priority;
-		kpi.tickets = 1;
+		kpi.tickets = p->tickets;
 
 		release(&p -> lock);
 
