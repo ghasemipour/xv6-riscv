@@ -710,10 +710,10 @@ get_processes_info(struct pinfo *upi){
 
 		kpi.pid = p->pid;
 		kpi.state = p->state;
-		kpi.priority = p->priority;
-		kpi.tickets = p->tickets;
+		kpi.priority = 50;
+		kpi.tickets = 1;
 
-		if(copyout(myproc()->pagetable, (unit64)upi + i*sizeof(struct pinfo), (char *)&kpi, sizeof(struct pinfo)) < 0){
+		if(copyout(myproc()->pagetable, (uint64)upi + i*sizeof(struct pinfo), (char *)&kpi, sizeof(struct pinfo)) < 0){
 			release(&ptable.lock);
 			return -1;
 		}
