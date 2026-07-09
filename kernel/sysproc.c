@@ -110,10 +110,10 @@ sys_uptime(void)
 }
 
 
-unit64
+uint64
 sys_getpinfo(void)
 {
-	unit64 upi;
+	uint64 upi;
 
 	if(argaddr(0, &upi) < 0)
 		return -1;
