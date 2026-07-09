@@ -4,7 +4,7 @@
 
 struct pinfo{
 	int pid;
-	enum procstate state;
+	int state;
 	int priority;
 	int tickets;
 };

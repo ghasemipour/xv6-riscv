@@ -703,13 +703,16 @@ get_processes_info(struct pinfo *upi){
 	for(p = proc; p < &proc[NPROC]; p++){
 		acquire(&p->lock);
 	
-		if(p->state == UNUSED)
-			continue;
+		if(p->state == UNUSED){
+			release(&p->lock);
+			continue;}
 
 		kpi.pid = p->pid;
 		kpi.state = p->state;
 		kpi.priority = 50;
 		kpi.tickets = 1;
+
+		release(&p -> lock);
 
 		if(copyout(myproc()->pagetable, (uint64)upi + i*sizeof(struct pinfo), (char *)&kpi, sizeof(struct pinfo)) < 0){
 			release(&p->lock);
@@ -718,6 +721,5 @@ get_processes_info(struct pinfo *upi){
 		i++;
 	}
 
-	release(&p->lock);
 	return i;
 }
