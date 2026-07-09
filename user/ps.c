@@ -9,23 +9,23 @@ main(int argc, char *argv[])
 	struct pinfo free_pi[64];
 	int count = getpinfo(free_pi);
 	
-	if(cout < 0){
-		printf("Error fetching processes info);
+	if(count < 0){
+		printf("Error fetching processes info");
 		exit(1);
 	}
 
 	printf("PID\tSTATE\t\tPRIORITY\tTICKETS\n");
   	printf("-----------------------------------------------\n");
 
-	for(int i = 0; i < cout; i++){
+	for(int i = 0; i < count; i++){
 	
-		chat *state_str;
+		char *state_str;
 		switch(free_pi[i].state){
-			case USED: state_str = "USED"; break;
-			case SLEEPING: state_str = "SLEEPING"; break;
-     			case RUNNABLE: state_str = "RUNNABLE"; break;
-      			case RUNNING: state_str = "RUNNING"; break;
-      			case ZOMBIE: state_str = "ZOMBIE"; break;
+			case 1: state_str = "USED"; break;
+			case 2: state_str = "SLEEPING"; break;
+     			case 3: state_str = "RUNNABLE"; break;
+      			case 4: state_str = "RUNNING"; break;
+      			case 5: state_str = "ZOMBIE"; break;
       			default: state_str = "UNKNOWN"; break;
 		}
 		printf("%d\t%s\t%d\t%d\n", free_pi[i].pid, state_str, free_pi[i].priority, free_pi[i].tickets);
