@@ -423,6 +423,54 @@ kwait(uint64 addr)
 //  - swtch to start running that process.
 //  - eventually that process transfers control
 //    via swtch back to the scheduler.
+#ifdef SCHEDULER_PRIORITY
+void
+scheduler(void)
+{
+  struct proc *p;
+  struct cpu *c = mycpu();
+
+  c->proc = 0;
+  for (;;) {
+    // The most recent process to run may have had interrupts
+    // turned off; enable them to avoid a deadlock if all
+    // processes are waiting. Then turn them back off
+    // to avoid a possible race between an interrupt
+    // and wfi.
+    intr_on();
+    intr_off();
+
+    struct proc *highest_p = 0;
+    int min_priority = 101;
+
+    
+    for (p = proc; p < &proc[NPROC]; p++) {
+      acquire(&p->lock);
+      if (p->state == RUNNABLE) {
+        // Switch to chosen process.  It is the process's job
+        // to release its lock and then reacquire it
+        // before jumping back to us.
+	 if(p->priority < min_priority){
+		min_priority = p->priority;
+		if(highest_p)
+		      	release(&highest_p->lock);
+		highest_p = p;
+        // Process is done running for now.
+        // It should have changed its p->state before coming back.
+	}
+      }
+      release(&p->lock);
+    }
+    if (highest_p == 0) {
+      // nothing to run; stop running on this core until an interrupt.
+      asm volatile("wfi");
+    } else{
+	highest_p->state = RUNNING;
+	c->proc = highest_p;
+	swtch(&c->context, &highest_p->context);
+  }
+}
+#else
 void
 scheduler(void)
 {
@@ -463,6 +511,7 @@ scheduler(void)
     }
   }
 }
+#endif
 
 // Switch to scheduler.  Must hold only p->lock
 // and have changed proc->state. Saves and restores
