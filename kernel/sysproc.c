@@ -110,13 +110,13 @@ sys_uptime(void)
 }
 
 
+int get_processes_info(struct pinfo*);
+
 uint64
 sys_getpinfo(void)
 {
 	uint64 upi;
 
-	if(argaddr(0, &upi) < 0)
-		return -1;
-
+	argaddr(0, &upi);
 	return get_processes_info((struct pinfo*)upi);
 }
