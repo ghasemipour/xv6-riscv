@@ -802,7 +802,7 @@ int
 setpriority(int pid, int priority)
 {
 	struct proc *p;
-	for(p = proc; p < &proc[NPRC]; p++){
+	for(p = proc; p < &proc[NPROC]; p++){
 		acquire(&p->lock);
 		if(p->pid == pid){
 			p->priority = priority;
